@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our London & Edinburgh Adventure Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1208;
+    --cream: #f5efe3;
+    --parchment: #ede4d0;
+    --gold: #c8a84b;
+    --gold-light: #e8c96a;
+    --red: #8b2635;
+    --teal: #2d6b6b;
+    --muted: #7a6e5f;
+    --card-bg: rgba(255,255,255,0.85);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Crimson Pro', Georgia, serif;
+    background-color: var(--ink);
+    background-image: 
+      radial-gradient(ellipse at 20% 50%, rgba(139,38,53,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(45,107,107,0.15) 0%, transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M0 0h60v60H0z' fill='none'/%3E%3Ccircle cx='30' cy='30' r='1' fill='rgba(200,168,75,0.08)'/%3E%3C/svg%3E");
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 700px;
+    width: 100%;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeDown 0.8s ease both;
+  }
+  .header .eyebrow {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    color: var(--cream);
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .header h1 em {
+    color: var(--gold);
+    font-style: italic;
+  }
+  .header .sub {
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 300;
+  }
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px auto;
+    max-width: 300px;
+    justify-content: center;
+  }
+  .divider span { color: var(--gold); font-size: 18px; }
+  .divider line-el {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    display: block;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    margin-bottom: 28px;
+    animation: fadeDown 0.8s 0.1s ease both;
+  }
+  .progress-bar-bg {
+    height: 3px;
+    background: rgba(200,168,75,0.2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(to right, var(--gold), var(--gold-light));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Card */
+  .card {
+    background: var(--parchment);
+    border-radius: 2px;
+    padding: 40px 44px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(200,168,75,0.2);
+    animation: fadeUp 0.5s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(to right, var(--red), var(--gold), var(--teal));
+  }
+
+  .city-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--card-bg);
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+  .city-badge.london { background: var(--red); }
+  .city-badge.edinburgh { background: var(--teal); }
+  .city-badge.both { background: var(--gold); color: var(--ink); }
+
+  .question-num {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .question-text {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.5rem;
+    color: var(--ink);
+    line-height: 1.4;
+    margin-bottom: 28px;
+  }
+  .question-hint {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: -20px;
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+
+  /* Options */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1px solid rgba(26,18,8,0.15);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: white;
+    font-size: 1rem;
+    color: var(--ink);
+    text-align: left;
+  }
+  .option:hover {
+    border-color: var(--gold);
+    background: rgba(200,168,75,0.06);
+    transform: translateX(4px);
+  }
+  .option.selected {
+    border-color: var(--gold);
+    background: rgba(200,168,75,0.12);
+  }
+  .option.selected .opt-check { background: var(--gold); border-color: var(--gold); }
+  .option.selected .opt-check::after { opacity: 1; }
+  .opt-check {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(26,18,8,0.2);
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.2s;
+  }
+  .opt-check::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .multi-hint {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  /* Multi-select checkbox style */
+  .option.multi .opt-check {
+    border-radius: 3px;
+  }
+  .option.multi .opt-check::after {
+    content: '✓';
+    font-size: 11px;
+    font-weight: bold;
+    color: white;
+    width: auto; height: auto;
+    border-radius: 0;
+    background: none;
+  }
+  .option.multi.selected .opt-check {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+
+  /* Text input */
+  .text-input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 1px solid rgba(26,18,8,0.15);
+    border-radius: 2px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 1rem;
+    color: var(--ink);
+    background: white;
+    resize: vertical;
+    min-height: 80px;
+    transition: border-color 0.2s;
+  }
+  .text-input:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 28px;
+    gap: 12px;
+  }
+  .btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 2px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 1rem;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--cream);
+  }
+  .btn-primary:hover { background: var(--red); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid rgba(26,18,8,0.15);
+  }
+  .btn-secondary:hover { border-color: var(--muted); color: var(--ink); }
+
+  /* Itinerary Results */
+  .results {
+    animation: fadeUp 0.6s ease both;
+  }
+  .results-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .results-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    color: var(--cream);
+  }
+  .results-header p {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .city-section {
+    background: var(--parchment);
+    border-radius: 2px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    overflow: hidden;
+  }
+  .city-header {
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .city-header.london { background: var(--red); }
+  .city-header.edinburgh { background: var(--teal); }
+  .city-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: white;
+  }
+  .city-header .dates {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.7);
+    margin-top: 2px;
+  }
+  .city-flag { font-size: 2rem; }
+
+  .day-block {
+    padding: 24px 32px;
+    border-bottom: 1px solid rgba(26,18,8,0.08);
+  }
+  .day-block:last-child { border-bottom: none; }
+  .day-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .activity {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+  .activity-time {
+    font-size: 0.8rem;
+    color: var(--muted);
+    min-width: 60px;
+    padding-top: 2px;
+    text-align: right;
+  }
+  .activity-content {
+    flex: 1;
+  }
+  .activity-title {
+    font-weight: 500;
+    color: var(--ink);
+    font-size: 1rem;
+  }
+  .activity-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 2px;
+  }
+  .activity-icon { font-size: 1.1rem; margin-top: 1px; }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-out { animation: fadeOut 0.3s ease forwards; }
+  @keyframes fadeOut {
+    to { opacity: 0; transform: translateY(-10px); }
+  }
+
+  /* Intro screen */
+  .intro-screen {
+    text-align: center;
+    animation: fadeUp 0.6s ease both;
+  }
+  .intro-card {
+    background: var(--parchment);
+    border-radius: 2px;
+    padding: 48px 44px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(200,168,75,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  .intro-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(to right, var(--red), var(--gold), var(--teal));
+  }
+  .intro-cities {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin: 28px 0;
+  }
+  .intro-city {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .intro-city .flag { font-size: 2.5rem; }
+  .intro-city .name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--ink);
+  }
+  .intro-city .range {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .intro-desc {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 420px;
+    margin: 0 auto 28px;
+    line-height: 1.7;
+  }
+  .btn-large {
+    padding: 16px 48px;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    font-family: 'Crimson Pro', serif;
+    transition: all 0.2s;
+  }
+  .btn-large:hover { background: var(--red); }
+
+  @media (max-width: 600px) {
+    .card, .intro-card { padding: 28px 20px; }
+    .city-header { padding: 16px 20px; }
+    .day-block { padding: 16px 20px; }
+    .activity-time { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="eyebrow">March 2025 · Your Adventure Awaits</div>
+    <h1>London & <em>Edinburgh</em></h1>
+    <div class="divider"><line-el></line-el><span>✦</span><line-el></line-el></div>
+    <div class="sub">A personalized quiz for your upcoming journey</div>
+  </div>
+  <div id="app"></div>
+</div>
+
+<script>
+const questions = [
+  // ── BOTH CITIES ──
+  {
+    id: 'pace',
+    city: 'both',
+    type: 'single',
+    text: 'What\'s your ideal travel pace?',
+    options: [
+      { label: '🚀 Pack it in — we want to see everything!', value: 'fast' },
+      { label: '🧘 Relaxed — we\'d rather linger than rush', value: 'slow' },
+      { label: '⚖️ Balanced — mix of both', value: 'balanced' }
+    ]
+  },
+  {
+    id: 'interests',
+    city: 'both',
+    type: 'multi',
+    text: 'What excites you most? Pick all that apply.',
+    options: [
+      { label: '🏛️ History & museums', value: 'history' },
+      { label: '🎭 Arts, theatre & culture', value: 'arts' },
+      { label: '🌿 Parks & outdoor walks', value: 'outdoors' },
+      { label: '🍺 Pubs, bars & nightlife', value: 'nightlife' },
+      { label: '🛍️ Shopping & markets', value: 'shopping' },
+      { label: '👑 Iconic landmarks & photo ops', value: 'landmarks' },
+      { label: '🍽️ Food tours & culinary experiences', value: 'food' }
+    ]
+  },
+
+  // ── LONDON ──
+  {
+    id: 'london_sights',
+    city: 'london',
+    type: 'multi',
+    text: 'Which London sights are on your must-see list?',
+    hint: 'Pick everything that calls to you.',
+    options: [
+      { label: '👑 Tower of London & Crown Jewels', value: 'tower' },
+      { label: '🏛️ British Museum', value: 'british_museum' },
+      { label: '🖼️ National Gallery / Tate Modern', value: 'art_galleries' },
+      { label: '🎳 Borough Market', value: 'borough_market' },
+      { label: '💂 Buckingham Palace & St. James\'s Park', value: 'buckingham' },
+      { label: '🔭 Greenwich & the Meridian Line', value: 'greenwich' },
+      { label: '🎺 Covent Garden & West End shows', value: 'covent_garden' },
+      { label: '🌿 Kew Gardens', value: 'kew' },
+      { label: '🛍️ Notting Hill & Portobello Road', value: 'notting_hill' },
+      { label: '👁️ The Shard / sky-high views', value: 'shard' }
+    ]
+  },
+  {
+    id: 'london_food',
+    city: 'london',
+    type: 'multi',
+    text: 'What kind of food experiences are you craving in London?',
+    options: [
+      { label: '🥐 Classic English breakfast', value: 'full_english' },
+      { label: '🫖 Traditional afternoon tea', value: 'afternoon_tea' },
+      { label: '🍣 World-class international cuisine', value: 'international' },
+      { label: '🐟 Fish & chips', value: 'fish_chips' },
+      { label: '🍺 Real ales in a historic pub', value: 'pub_grub' },
+      { label: '🌮 Street food at markets', value: 'street_food' },
+      { label: '⭐ Michelin-star or fine dining', value: 'fine_dining' }
+    ]
+  },
+  {
+    id: 'london_vibe',
+    city: 'london',
+    type: 'single',
+    text: 'What London neighbourhood vibe speaks to you?',
+    options: [
+      { label: '💼 Historic & regal — Westminster, The City', value: 'historic' },
+      { label: '🎨 Artsy & edgy — Shoreditch, Brick Lane', value: 'artsy' },
+      { label: '🌳 Village-y & charming — Notting Hill, Chelsea', value: 'village' },
+      { label: '🌍 Vibrant & multicultural — Brixton, Peckham', value: 'multicultural' }
+    ]
+  },
+  {
+    id: 'london_theatre',
+    city: 'london',
+    type: 'single',
+    text: 'Are you interested in catching a West End show in London?',
+    options: [
+      { label: '🎭 Yes — it\'s a priority!', value: 'yes_priority' },
+      { label: '🤔 Maybe, if timing works out', value: 'maybe' },
+      { label: '❌ Not for us this trip', value: 'no' }
+    ]
+  },
+
+  // ── EDINBURGH ──
+  {
+    id: 'edinburgh_sights',
+    city: 'edinburgh',
+    type: 'multi',
+    text: 'What\'s calling to you in Edinburgh?',
+    hint: 'Select all that you\'d love to do.',
+    options: [
+      { label: '🏰 Edinburgh Castle', value: 'castle' },
+      { label: '🥃 Whisky distillery tour & tasting', value: 'whisky' },
+      { label: '🦤 Arthur\'s Seat — volcanic hike', value: 'arthurs_seat' },
+      { label: '📜 The Royal Mile & Old Town', value: 'royal_mile' },
+      { label: '🎻 Scottish folk music session', value: 'folk_music' },
+      { label: '🌊 Day trip to the Scottish Highlands or coast', value: 'day_trip' },
+      { label: '⚗️ Scottish National Museum', value: 'museum' },
+      { label: '🍵 Georgian New Town & Princes Street', value: 'new_town' },
+      { label: '🎪 Greyfriars Kirkyard (and the famous dog!)', value: 'greyfriars' }
+    ]
+  },
+  {
+    id: 'edinburgh_food',
+    city: 'edinburgh',
+    type: 'multi',
+    text: 'What Scottish food & drink experiences do you want?',
+    options: [
+      { label: '🥃 Single malt Scotch whisky tasting', value: 'whisky' },
+      { label: '🍲 Haggis — the real deal', value: 'haggis' },
+      { label: '🐟 Smoked salmon & Scottish seafood', value: 'seafood' },
+      { label: '🍺 Scottish craft ales & IPAs', value: 'ales' },
+      { label: '🧇 Traditional Scottish breakfast', value: 'scottish_breakfast' },
+      { label: '🍽️ Modern Scottish fine dining', value: 'fine_dining' }
+    ]
+  },
+  {
+    id: 'edinburgh_adventure',
+    city: 'edinburgh',
+    type: 'single',
+    text: 'How adventurous are you feeling in Edinburgh?',
+    options: [
+      { label: '⛰️ Very — let\'s hike Arthur\'s Seat or go beyond the city', value: 'adventurous' },
+      { label: '🚶 Moderately — some walking, mostly sightseeing', value: 'moderate' },
+      { label: '☕ Leisurely — cafés, shops, gentle strolls', value: 'leisurely' }
+    ]
+  },
+
+  // ── LOGISTICS ──
+  {
+    id: 'priorities',
+    city: 'both',
+    type: 'text',
+    text: 'Is there anything else you\'re hoping for — or anything you definitely want to avoid?',
+    placeholder: 'e.g. "We want one really romantic dinner in each city" or "No museums please!" or "We\'re celebrating our anniversary"...'
+  }
+];
+
+// Travel dates
+const LONDON_DATES = "March 1–4 · Tower Hotel";
+const EDINBURGH_DATES = "March 14–18";
+
+let answers = {};
+let currentQ = -1; // -1 = intro
+let phase = 'intro'; // intro, quiz, results
+
+function init() {
+  render();
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (phase === 'intro') {
+    renderIntro(app);
+  } else if (phase === 'quiz') {
+    renderQuiz(app);
+  } else {
+    renderResults(app);
+  }
+}
+
+function renderIntro(app) {
+  app.innerHTML = `
+    <div class="intro-screen">
+      <div class="intro-card">
+        <div class="intro-cities">
+          <div class="intro-city">
+            <div class="flag">🇬🇧</div>
+            <div class="name">London</div>
+            <div class="range">Mar 1–4 · Tower Hotel</div>
+          </div>
+          <div class="intro-city">
+            <div class="flag">🍀</div>
+            <div class="name">Ireland</div>
+            <div class="range">Mar 4–14 · (sorted!)</div>
+          </div>
+          <div class="intro-city">
+            <div class="flag">🏴󠁧󠁢󠁳󠁣󠁴󠁿</div>
+            <div class="name">Edinburgh</div>
+            <div class="range">Mar 14–18</div>
+          </div>
+        </div>
+        <p class="intro-desc">You've got the Ireland leg sorted — now let's build your perfect London & Edinburgh itinerary. Answer ${questions.length} quick questions and we'll craft a personalized plan just for you.</p>
+        <button class="btn-large" onclick="startQuiz()">Begin the Quiz ✦</button>
+      </div>
+    </div>`;
+}
+
+function startQuiz() {
+  phase = 'quiz';
+  currentQ = 0;
+  render();
+}
+
+function renderQuiz(app) {
+  const q = questions[currentQ];
+  const progress = ((currentQ) / questions.length) * 100;
+  
+  let cityBadge = '';
+  if (q.city === 'london') cityBadge = `<div class="city-badge london">🇬🇧 London</div>`;
+  else if (q.city === 'edinburgh') cityBadge = `<div class="city-badge edinburgh">🏴󠁧󠁢󠁳󠁣󠁴󠁿 Edinburgh</div>`;
+  else cityBadge = `<div class="city-badge both">✈️ Both Cities</div>`;
+
+  let inputHtml = '';
+  if (q.type === 'single') {
+    inputHtml = `<div class="options">
+      ${q.options.map((o, i) => `
+        <button class="option ${answers[q.id] === o.value ? 'selected' : ''}" onclick="selectSingle('${q.id}', '${o.value}', this)">
+          <div class="opt-check"></div>
+          ${o.label}
+        </button>`).join('')}
+    </div>`;
+  } else if (q.type === 'multi') {
+    const sel = answers[q.id] || [];
+    inputHtml = `<div class="multi-hint">Select all that apply</div>
+    <div class="options">
+      ${q.options.map((o, i) => `
+        <button class="option multi ${sel.includes(o.value) ? 'selected' : ''}" onclick="toggleMulti('${q.id}', '${o.value}', this)">
+          <div class="opt-check"></div>
+          ${o.label}
+        </button>`).join('')}
+    </div>`;
+  } else {
+    const val = answers[q.id] || '';
+    inputHtml = `<textarea class="text-input" placeholder="${q.placeholder}" id="textInput" onchange="answers['${q.id}'] = this.value">${val}</textarea>`;
+  }
+
+  const canSkip = q.type === 'text';
+
+  app.innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Question ${currentQ + 1} of ${questions.length}</span>
+        <span>${Math.round(progress)}% complete</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar" style="width: ${progress}%"></div>
+      </div>
+    </div>
+    <div class="card" id="qCard">
+      ${cityBadge}
+      <div class="question-num">Question ${currentQ + 1}</div>
+      <div class="question-text">${q.text}</div>
+      ${q.hint ? `<div class="question-hint">${q.hint}</div>` : ''}
+      ${inputHtml}
+      <div class="btn-row">
+        ${currentQ > 0 ? `<button class="btn btn-secondary" onclick="goBack()">← Back</button>` : ''}
+        ${canSkip ? `<button class="btn btn-secondary" onclick="skipQuestion()">Skip</button>` : ''}
+        <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn">
+          ${currentQ === questions.length - 1 ? 'Build My Itinerary ✦' : 'Next →'}
+        </button>
+      </div>
+    </div>`;
+  
+  // For text area, sync on input
+  if (q.type === 'text') {
+    const ta = document.getElementById('textInput');
+    if (ta) ta.addEventListener('input', () => { answers[q.id] = ta.value; });
+  }
+}
+
+function selectSingle(id, value, el) {
+  answers[id] = value;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleMulti(id, value, el) {
+  if (!answers[id]) answers[id] = [];
+  const idx = answers[id].indexOf(value);
+  if (idx === -1) {
+    answers[id].push(value);
+    el.classList.add('selected');
+  } else {
+    answers[id].splice(idx, 1);
+    el.classList.remove('selected');
+  }
+}
+
+function nextQuestion() {
+  const q = questions[currentQ];
+  if (q.type === 'single' && !answers[q.id]) {
+    alert('Please select an option before continuing.');
+    return;
+  }
+  if (q.type === 'multi' && (!answers[q.id] || answers[q.id].length === 0)) {
+    if (!confirm('You haven\'t selected anything. Continue anyway?')) return;
+  }
+  
+  const card = document.getElementById('qCard');
+  card.classList.add('fade-out');
+  setTimeout(() => {
+    if (currentQ < questions.length - 1) {
+      currentQ++;
+      render();
+    } else {
+      phase = 'results';
+      render();
+    }
+  }, 300);
+}
+
+function skipQuestion() {
+  const card = document.getElementById('qCard');
+  card.classList.add('fade-out');
+  setTimeout(() => {
+    if (currentQ < questions.length - 1) {
+      currentQ++;
+      render();
+    } else {
+      phase = 'results';
+      render();
+    }
+  }, 300);
+}
+
+function goBack() {
+  const card = document.getElementById('qCard');
+  card.classList.add('fade-out');
+  setTimeout(() => {
+    currentQ--;
+    render();
+  }, 300);
+}
+
+// ── ITINERARY GENERATION ──
+
+function generateItinerary() {
+  const interests = answers.interests || [];
+  const pace = answers.pace || 'balanced';
+  
+  // London
+  const londonSights = answers.london_sights || [];
+  const londonFood = answers.london_food || [];
+  const londonVibe = answers.london_vibe || 'historic';
+  const theatre = answers.london_theatre || 'maybe';
+
+  // Edinburgh
+  const edinSights = answers.edinburgh_sights || [];
+  const edinFood = answers.edinburgh_food || [];
+  const edinAdventure = answers.edinburgh_adventure || 'moderate';
+
+  const londonDays = buildLondonDays(londonSights, londonFood, londonVibe, theatre, interests, pace);
+  const edinburghDays = buildEdinburghDays(edinSights, edinFood, edinAdventure, interests, pace);
+
+  return { londonDays, edinburghDays };
+}
+
+function pick(arr, n) {
+  return arr.slice(0, n);
+}
+
+function buildLondonDays(sights, food, vibe, theatre, interests, pace) {
+  const days = [];
+  
+  // Day 1 - Arrival / central
+  const d1 = {
+    label: 'Day 1 — Saturday, March 1 · Arrival & First Impressions (Tower Hotel)',
+    activities: [
+      { time: 'Afternoon', icon: '🏨', title: 'Check in to the Tower Hotel', desc: 'Stunning location right next to Tower Bridge — drop bags and soak in the view' },
+    ]
+  };
+
+  if (sights.includes('buckingham') || vibe === 'historic') {
+    d1.activities.push({ time: '3:00 PM', icon: '💂', title: 'Buckingham Palace & St. James\'s Park', desc: 'Stroll the Mall, watch the world\'s most famous palace up close' });
+  } else if (sights.includes('covent_garden') || interests.includes('arts')) {
+    d1.activities.push({ time: '3:00 PM', icon: '🎺', title: 'Covent Garden', desc: 'Street performers, boutique shops, and a lively atmosphere to ease into London' });
+  } else {
+    d1.activities.push({ time: '3:00 PM', icon: '🌉', title: 'Walk across Tower Bridge', desc: 'An iconic first London moment — free and unforgettable' });
+  }
+
+  if (food.includes('pub_grub') || food.includes('full_english')) {
+    d1.activities.push({ time: '6:00 PM', icon: '🍺', title: 'Historic pub dinner', desc: 'Find a proper Victorian pub — try The Lamb & Flag or The George Inn for real ale and classic British fare' });
+  } else if (food.includes('international')) {
+    d1.activities.push({ time: '7:00 PM', icon: '🍽️', title: 'Dinner in Soho', desc: 'London\'s most eclectic dining neighbourhood — pick your cuisine from dozens of world-class options' });
+  } else {
+    d1.activities.push({ time: '7:00 PM', icon: '🐟', title: 'Fish & chips by the Thames', desc: 'A quintessential London first-night dinner' });
+  }
+
+  if (theatre === 'yes_priority') {
+    d1.activities.push({ time: '7:30 PM', icon: '🎭', title: 'West End evening show', desc: 'Book in advance — Les Misérables, Hamilton, or The Lion King are perennial favourites in the West End' });
+  }
+  
+  days.push(d1);
+
+  // Day 2 - Major sights
+  const d2 = { label: 'Day 2 — Sunday, March 2 · Icons & History', activities: [] };
+  
+  if (sights.includes('tower')) {
+    d2.activities.push({ time: '9:00 AM', icon: '👑', title: 'Tower of London', desc: 'See the Crown Jewels, explore 1,000 years of history — arrive early to beat the crowds' });
+    d2.activities.push({ time: '11:30 AM', icon: '🌉', title: 'Tower Bridge', desc: 'Walk across and look down through the glass floor walkways' });
+  }
+
+  if (sights.includes('borough_market') || food.includes('street_food')) {
+    d2.activities.push({ time: '1:00 PM', icon: '🎳', title: 'Borough Market lunch', desc: 'London\'s greatest food market — try a salt beef bagel, truffle arancini, or whatever tempts you' });
+  }
+
+  if (sights.includes('british_museum') && interests.includes('history')) {
+    d2.activities.push({ time: '2:30 PM', icon: '🏛️', title: 'British Museum', desc: 'The Rosetta Stone, Elgin Marbles, Egyptian mummies — give it at least 2-3 hours' });
+  } else if (sights.includes('art_galleries') && interests.includes('arts')) {
+    d2.activities.push({ time: '2:30 PM', icon: '🖼️', title: 'Tate Modern', desc: 'World-class modern & contemporary art in a converted power station — free entry to permanent collection' });
+  }
+
+  if (food.includes('afternoon_tea')) {
+    d2.activities.push({ time: '4:00 PM', icon: '🫖', title: 'Afternoon tea', desc: 'Splurge on a proper afternoon tea — Claridge\'s, The Ritz, or Sketch for an unforgettable experience' });
+  }
+
+  if (food.includes('fine_dining') || interests.includes('food')) {
+    d2.activities.push({ time: '7:30 PM', icon: '⭐', title: 'Special dinner', desc: 'Book ahead at Dishoom (Indian), Flat Iron (steak), or a Michelin-starred spot for a memorable evening' });
+  } else {
+    d2.activities.push({ time: '7:30 PM', icon: '🍽️', title: 'Neighbourhood dinner', desc: vibe === 'artsy' ? 'Head to Shoreditch for creative modern restaurants and vibrant bar scene' : 'Explore a neighbourhood that caught your eye today' });
+  }
+  
+  days.push(d2);
+
+  // Day 3
+  const d3 = { label: 'Day 3 — Monday, March 3 · Neighbourhoods & Wandering', activities: [] };
+  
+  if (vibe === 'village' || sights.includes('notting_hill')) {
+    d3.activities.push({ time: '10:00 AM', icon: '🏘️', title: 'Notting Hill morning', desc: 'Wander the pastel streets, grab coffee at a local café, browse Portobello Road market' });
+  } else if (vibe === 'artsy' || sights.includes('notting_hill')) {
+    d3.activities.push({ time: '10:00 AM', icon: '🎨', title: 'Shoreditch & Brick Lane', desc: 'Street art, vintage shops, and the world\'s best bagel at Beigel Bake (open 24 hours)' });
+  } else {
+    d3.activities.push({ time: '10:00 AM', icon: '🌿', title: 'Hyde Park & Kensington', desc: 'The Serpentine Gallery, Diana Memorial, and the grand Albert Memorial' });
+  }
+
+  if (interests.includes('shopping')) {
+    d3.activities.push({ time: '12:00 PM', icon: '🛍️', title: 'Shopping time', desc: 'Oxford Street for high street, King\'s Road for boutiques, or Liberty London for luxury' });
+  }
+
+  if (sights.includes('greenwich')) {
+    d3.activities.push({ time: '2:00 PM', icon: '🔭', title: 'Greenwich', desc: 'Stand on the Prime Meridian, visit the Royal Observatory, wander the charming market town' });
+  } else if (sights.includes('shard') || interests.includes('landmarks')) {
+    d3.activities.push({ time: '4:00 PM', icon: '🔭', title: 'The Shard sky views', desc: 'Golden hour from London\'s highest viewing platform — spectacular on a clear day' });
+  } else if (sights.includes('kew')) {
+    d3.activities.push({ time: '2:00 PM', icon: '🌿', title: 'Kew Gardens', desc: 'The world\'s most famous botanical garden — beautiful in any season' });
+  }
+
+  d3.activities.push({ time: '7:00 PM', icon: '🍽️', title: 'Farewell London dinner', desc: 'Make it special — try a restaurant you\'ve been curious about, or revisit a favourite neighbourhood spot' });
+
+  if (theatre === 'yes_priority' || theatre === 'maybe') {
+    d3.activities.push({ time: '9:00 PM', icon: '🎭', title: 'West End show or jazz bar', desc: 'Ronnie Scott\'s in Soho for live jazz, or catch a last-minute theatre deal at TKTS Leicester Square' });
+  }
+  
+  days.push(d3);
+
+  // Day 4 - departure/travel to Edinburgh
+  const d4 = { label: 'Day 4 — Tuesday, March 4 · Morning & Fly to Ireland (10am flight)', activities: [] };
+  d4.activities.push({ time: 'Early AM', icon: '☕', title: 'Quick Tower Hotel breakfast', desc: 'Early start — pack up and enjoy a last view of Tower Bridge before heading to the airport' });
+  d4.activities.push({ time: '~7:00 AM', icon: '🚕', title: 'Head to airport', desc: 'Allow plenty of time for your 10am flight — cab or Heathrow Express from Paddington' });
+  d4.activities.push({ time: '10:00 AM', icon: '✈️', title: 'Fly to Ireland', desc: 'Your Ireland adventure begins — itinerary already sorted for March 4–14!' });
+
+  days.push(d4);
+  
+  return days;
+}
+
+function buildEdinburghDays(sights, food, adventure, interests, pace) {
+  const days = [];
+
+  // Day 5 - Edinburgh arrival & Royal Mile
+  const d1 = { label: 'Day 1 — Friday, March 14 · Arrive from Ireland & Into the Old Town', activities: [] };
+  
+  d1.activities.push({ time: 'Afternoon', icon: '✈️', title: 'Fly in from Ireland & check in', desc: 'Get settled, drop bags, and breathe in that crisp Edinburgh air' });
+
+  if (sights.includes('castle')) {
+    d1.activities.push({ time: '9:30 AM', icon: '🏰', title: 'Edinburgh Castle', desc: 'Scotland\'s most visited attraction — the Crown Jewels, the Stone of Destiny, and breathtaking views over the city' });
+  }
+  
+  if (sights.includes('royal_mile')) {
+    d1.activities.push({ time: '12:00 PM', icon: '📜', title: 'Walk the Royal Mile', desc: 'From castle to palace — a living history lesson lined with closes, wynds, and centuries of stories' });
+  }
+  
+  if (food.includes('haggis') || food.includes('scotch')) {
+    d1.activities.push({ time: '1:00 PM', icon: '🍲', title: 'Scottish lunch on the Mile', desc: 'Try haggis, neeps & tatties at a proper Scottish pub — The Jolly Judge or The World\'s End are local favourites' });
+  }
+
+  if (sights.includes('greyfriars')) {
+    d1.activities.push({ time: '2:30 PM', icon: '🐕', title: 'Greyfriars Kirkyard', desc: 'Visit Edinburgh\'s most haunted kirkyard and the memorial to Greyfriars Bobby — the world\'s most loyal dog' });
+  }
+
+  if (sights.includes('museum')) {
+    d1.activities.push({ time: '3:30 PM', icon: '⚗️', title: 'National Museum of Scotland', desc: 'Free entry, world-class collection — from Dolly the Sheep to ancient Pictish stones' });
+  }
+
+  if (food.includes('whisky') || sights.includes('whisky')) {
+    d1.activities.push({ time: '5:30 PM', icon: '🥃', title: 'Whisky tasting', desc: 'The Scotch Whisky Experience on the Royal Mile, or pop into a specialist bar like Bow Bar for a guided dram' });
+  }
+
+  d1.activities.push({ time: '7:30 PM', icon: '🍽️', title: 'Dinner in the Old Town', desc: food.includes('fine_dining') ? 'Book a table at The Kitchin or Restaurant Martin Wishart for world-class modern Scottish cuisine' : 'Try The Witchery (dramatic Gothic setting) or a cosy neighbourhood spot on Victoria Street' });
+  
+  days.push(d1);
+
+  // Day 6 - Adventure / New Town
+  const d2 = { label: 'Day 2 — Saturday, March 15 · Views, New Town & Scottish Soul', activities: [] };
+
+  if (adventure === 'adventurous' && sights.includes('arthurs_seat')) {
+    d2.activities.push({ time: '8:30 AM', icon: '⛰️', title: 'Hike Arthur\'s Seat', desc: 'An extinct volcano rising above the city — the 45-minute climb rewards with unbeatable 360° views of Edinburgh and beyond' });
+    d2.activities.push({ time: '11:00 AM', icon: '☕', title: 'Recovery coffee & breakfast', desc: 'Earned it! Head to Holyrood area for brunch at a local café' });
+  } else if (sights.includes('arthurs_seat')) {
+    d2.activities.push({ time: '9:30 AM', icon: '🌄', title: 'Arthur\'s Seat morning walk', desc: 'Take the scenic path at your own pace — even a partial climb offers spectacular views' });
+  } else {
+    d2.activities.push({ time: '9:30 AM', icon: '🌿', title: 'Calton Hill sunrise walk', desc: 'A short, easy walk with dramatic panoramic views — catch Edinburgh waking up' });
+  }
+
+  if (sights.includes('new_town') || interests.includes('shopping')) {
+    d2.activities.push({ time: '12:00 PM', icon: '🏛️', title: 'Georgian New Town', desc: 'UNESCO World Heritage streets — Charlotte Square, George Street boutiques, and the grand Princes Street Gardens beneath the Castle' });
+  }
+
+  if (food.includes('seafood') || interests.includes('food')) {
+    d2.activities.push({ time: '1:30 PM', icon: '🐟', title: 'Scottish seafood lunch', desc: 'Leith (15 min away) is Edinburgh\'s port and food capital — The Shore has outstanding Scottish seafood' });
+  } else {
+    d2.activities.push({ time: '1:30 PM', icon: '☕', title: 'Café lunch in New Town', desc: 'Edinburgh has some of Scotland\'s best independent coffee shops — pick a cosy spot and linger over lunch' });
+  }
+
+  if (sights.includes('folk_music') || interests.includes('nightlife')) {
+    d2.activities.push({ time: '4:00 PM', icon: '🎻', title: 'Afternoon at a folk session', desc: 'Sandy Bell\'s near Greyfriars has free traditional Scottish folk sessions most afternoons — an authentic Edinburgh experience' });
+  }
+
+  if (adventure === 'adventurous' && sights.includes('day_trip')) {
+    d2.activities.push({ time: '3:00 PM', icon: '🌊', title: 'Option: Day trip to the Highlands', desc: 'Haggis Adventures or MacBackpackers offer excellent day trips to Loch Lomond, Glencoe, or the Forth Bridge' });
+  }
+
+  if (food.includes('ales')) {
+    d2.activities.push({ time: '6:00 PM', icon: '🍺', title: 'Edinburgh craft ale trail', desc: 'Try Pilot Beer or Barney\'s Beer — Edinburgh has a thriving craft scene tucked among the Old Town wynds' });
+  }
+
+  d2.activities.push({ time: '8:00 PM', icon: '🎻', title: 'Evening with a traditional touch', desc: sights.includes('folk_music') ? 'Live folk music at The Royal Oak (tiny venue, incredible atmosphere) or The Pleasance Dome' : 'A nightcap in an ancient pub — the Café Royal Circle Bar dates to 1863 and is breathtaking' });
+  
+  days.push(d2);
+
+  // Day 7 - Last Edinburgh morning
+  const d3 = { label: 'Day 3 — Sunday, March 16 · Day Trip or More Exploring', activities: [] };
+  
+  if (food.includes('scottish_breakfast')) {
+    d3.activities.push({ time: '9:00 AM', icon: '🧇', title: 'Full Scottish breakfast', desc: 'Lorne sausage, black pudding, tattie scone — a proper morning. Try Café Andaluz or The Pantry' });
+  } else {
+    d3.activities.push({ time: '9:00 AM', icon: '☕', title: 'Morning coffee & explore', desc: 'A relaxed start — Edinburgh\'s independent coffee scene is excellent' });
+  }
+
+  if (adventure === 'adventurous' && sights.includes('day_trip')) {
+    d3.activities.push({ time: '10:00 AM', icon: '🌊', title: 'Day trip to the Highlands', desc: 'Haggis Adventures or MacBackpackers run excellent day trips to Loch Lomond, Glencoe, or Stirling Castle' });
+  } else if (sights.includes('whisky') || food.includes('whisky')) {
+    d3.activities.push({ time: '11:00 AM', icon: '🥃', title: 'Distillery deep dive', desc: 'Head to the Scotch Whisky Experience or take a tour at Glenkinchie — the closest working distillery to Edinburgh' });
+  } else {
+    d3.activities.push({ time: '11:00 AM', icon: '🏘️', title: 'Explore Leith & the port', desc: 'Edinburgh\'s vibrant waterfront neighbourhood — great restaurants, the Royal Yacht Britannia, and a local feel' });
+  }
+
+  d3.activities.push({ time: '7:30 PM', icon: '🎻', title: 'Evening out', desc: 'Live folk music at The Royal Oak, a nightcap at a historic pub, or a final special dinner' });
+
+  days.push(d3);
+
+  // Day 4 - Monday March 17
+  const d4 = { label: 'Day 4 — Monday, March 17 · St. Patrick\'s Day in Scotland!', activities: [] };
+  d4.activities.push({ time: 'Morning', icon: '🍀', title: 'St. Patrick\'s Day in Edinburgh', desc: 'The Scots know how to celebrate — the city will be lively! Join the fun at any pub on the Royal Mile' });
+  d4.activities.push({ time: 'Afternoon', icon: '🛍️', title: 'Last-minute shopping', desc: 'Cashmere at Johnstons of Elgin, whisky at Royal Mile Whiskies, shortbread from Valvona & Crolla' });
+  d4.activities.push({ time: 'Evening', icon: '🥃', title: 'Farewell Scottish dinner & dram', desc: 'One last great meal and a toast to an incredible trip' });
+
+  days.push(d4);
+
+  // Day 5 - Tuesday March 18 departure
+  const d5 = { label: 'Day 5 — Tuesday, March 18 · Departure (11am flight)', activities: [] };
+  d5.activities.push({ time: 'Early AM', icon: '☕', title: 'Final Edinburgh breakfast', desc: 'Last chance for a Scottish morning — keep it light so you have time to pack' });
+  d5.activities.push({ time: '~8:30 AM', icon: '🚕', title: 'Head to Edinburgh Airport', desc: 'Edinburgh Airport is 30 min by tram from the city centre — allow extra time for your 11am flight' });
+  d5.activities.push({ time: '11:00 AM', icon: '✈️', title: 'Fly home', desc: 'Safe travels! Slàinte mhath 🥃 — what an adventure' });
+
+  days.push(d5);
+
+  return days;
+}
+
+function renderResults(app) {
+  const { londonDays, edinburghDays } = generateItinerary();
+  const notes = answers.priorities || '';
+
+  function dayHtml(day) {
+    return `
+      <div class="day-block">
+        <div class="day-label">${day.label}</div>
+        ${day.activities.map(a => `
+          <div class="activity">
+            <div class="activity-time">${a.time}</div>
+            <div class="activity-icon">${a.icon}</div>
+            <div class="activity-content">
+              <div class="activity-title">${a.title}</div>
+              ${a.desc ? `<div class="activity-desc">${a.desc}</div>` : ''}
+            </div>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  app.innerHTML = `
+    <div class="results">
+      <div class="results-header">
+        <div class="eyebrow" style="color:var(--gold);font-size:11px;letter-spacing:4px;text-transform:uppercase;margin-bottom:8px;">Your Personalized Itinerary</div>
+        <h2>Your Adventure, Built for <em style="font-style:italic;color:var(--gold)">You</em></h2>
+        <p style="color:var(--muted);margin-top:8px;font-size:1rem">Based on your answers — tailored for your taste</p>
+      </div>
+
+      ${notes ? `
+      <div class="city-section" style="margin-bottom:16px">
+        <div class="city-header" style="background:rgba(200,168,75,0.3);border-bottom:1px solid rgba(200,168,75,0.2)">
+          <div class="city-flag">📝</div>
+          <div><h3 style="color:var(--ink);font-size:1.2rem">Your Notes</h3></div>
+        </div>
+        <div style="padding:20px 32px;color:var(--muted);font-style:italic;">"${notes}"</div>
+      </div>` : ''}
+
+      <div class="city-section">
+        <div class="city-header london">
+          <div class="city-flag">🇬🇧</div>
+          <div>
+            <h3>London</h3>
+            <div class="dates">${LONDON_DATES} · 4 days</div>
+          </div>
+        </div>
+        ${londonDays.map(dayHtml).join('')}
+      </div>
+
+      <div class="city-section">
+        <div class="city-header edinburgh">
+          <div class="city-flag">🏴󠁧󠁢󠁳󠁣󠁴󠁿</div>
+          <div>
+            <h3>Edinburgh</h3>
+            <div class="dates">${EDINBURGH_DATES} · 5 days</div>
+          </div>
+        </div>
+        ${edinburghDays.map(dayHtml).join('')}
+      </div>
+
+      <div style="text-align:center;margin-top:32px;padding:0 20px">
+        <div style="color:var(--muted);font-size:0.9rem;margin-bottom:16px;font-style:italic">Want to adjust something? Retake the quiz to explore different combinations.</div>
+        <button class="btn-large" onclick="resetQuiz()" style="background:rgba(200,168,75,0.15);color:var(--cream);border:1px solid rgba(200,168,75,0.4)">↺ Retake Quiz</button>
+      </div>
+    </div>`;
+}
+
+function resetQuiz() {
+  answers = {};
+  currentQ = 0;
+  phase = 'quiz';
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
